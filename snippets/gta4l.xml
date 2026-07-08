@@ -8,7 +8,7 @@
 -->
 <manifest>
   <!-- Твои репозитории устройства. revision=lineage-18.1 (см. README: база трекается, не пиннится). -->
-  <remote name="gta4l-gh" fetch="https://github.com/YOURUSER/" revision="lineage-18.1" />
+  <remote name="gta4l-gh" fetch="https://github.com/dolbaras/" revision="lineage-18.1" />
 
   <project path="device/samsung/gta4l"        name="android_device_samsung_gta4l"        remote="gta4l-gh" />
   <project path="device/samsung/gta4l-common" name="android_device_samsung_gta4l-common" remote="gta4l-gh" />

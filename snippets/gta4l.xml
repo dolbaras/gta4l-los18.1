@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  local_manifest для сборки LineageOS 18.1 (Android 11) на Samsung Galaxy Tab A7 LTE (gta4l / SM-T505).
+  Положить в .repo/local_manifests/ ПОСЛЕ `repo init` базы lineage-18.1, затем `repo sync`.
+
+  ЗАМЕНИ  YOURUSER  на свой GitHub-логин (или org):
+     sed -i 's/YOURUSER/<твой_логин>/' gta4l.xml
+-->
+<manifest>
+  <!-- Твои репозитории устройства. revision=lineage-18.1 (см. README: база трекается, не пиннится). -->
+  <remote name="gta4l-gh" fetch="https://github.com/YOURUSER/" revision="lineage-18.1" />
+
+  <project path="device/samsung/gta4l"        name="android_device_samsung_gta4l"        remote="gta4l-gh" />
+  <project path="device/samsung/gta4l-common" name="android_device_samsung_gta4l-common" remote="gta4l-gh" />
+  <project path="vendor/samsung/gta4l"        name="android_vendor_samsung_gta4l"        remote="gta4l-gh" />
+  <project path="vendor/samsung/gta4l-common" name="android_vendor_samsung_gta4l-common" remote="gta4l-gh" />
+  <project path="kernel/samsung/sm6115"       name="android_kernel_samsung_sm6115"       remote="gta4l-gh" />
+</manifest>

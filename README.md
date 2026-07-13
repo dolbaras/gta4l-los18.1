@@ -27,7 +27,7 @@ source build/envsetup.sh && lunch lineage_gta4l-userdebug && mka bacon
 display-HAL и RIL/BT/камера-блобы из стока A11; ядро на clang + dtc (DTC_EXT, dtbo `-@`); sepolicy без A12+ типов; audio через стоковый `@6.0-impl`. Рассчитано на устройство с последней официальной прошивкой.
 
 ### Готовые сборки
-[github.com/dolbaras/gta4l-roms](https://github.com/dolbaras/gta4l-roms)
+[github.com/dolbaras/gta4l-gta4lwifi-roms](https://github.com/dolbaras/gta4l-gta4lwifi-roms)
 
 ---
 
@@ -54,4 +54,4 @@ Output zip in `out/target/product/gta4l/`.
 A11 stock display-HAL and RIL/BT/camera blobs; kernel built with clang + dtc (DTC_EXT, dtbo `-@`); sepolicy cleaned of A12+ types; audio via stock `@6.0-impl`. Meant for a device on the latest official firmware.
 
 ### Prebuilt ROMs
-[github.com/dolbaras/gta4l-roms](https://github.com/dolbaras/gta4l-roms)
+[github.com/dolbaras/gta4l-gta4lwifi-roms](https://github.com/dolbaras/gta4l-gta4lwifi-roms)

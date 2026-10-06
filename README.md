@@ -14,6 +14,7 @@ repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --git-lfs
 mkdir -p .repo/local_manifests
 cp snippets/gta4l.xml .repo/local_manifests/    # замени YOURUSER на свой логин
 repo sync -c -j$(nproc)
+for f in patches/*.patch; do d=$(basename $f .patch | tr _ /); git -C $d apply "$PWD/$f"; done   # платформенные правки / platform patches
 source build/envsetup.sh && lunch lineage_gta4l-userdebug && mka bacon
 ```
 Готовый zip — в `out/target/product/gta4l/`.
@@ -41,6 +42,7 @@ repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --git-lfs
 mkdir -p .repo/local_manifests
 cp snippets/gta4l.xml .repo/local_manifests/    # set your GitHub user instead of YOURUSER
 repo sync -c -j$(nproc)
+for f in patches/*.patch; do d=$(basename $f .patch | tr _ /); git -C $d apply "$PWD/$f"; done   # платформенные правки / platform patches
 source build/envsetup.sh && lunch lineage_gta4l-userdebug && mka bacon
 ```
 Output zip in `out/target/product/gta4l/`.

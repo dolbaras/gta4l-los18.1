@@ -1,59 +1,83 @@
-# LineageOS 18.1 (Android 11) — gta4l (SM-T505)
+# LineageOS 18.1 build — Galaxy Tab A7 10.4 (SM-T505 / SM-T500)
 
-**[Русский](#русский) · [English](#english)**
+**[Русский](#русский) · [English](#english)** · Готовые сборки / ROMs: [gta4l-gta4lwifi-roms](https://github.com/dolbaras/gta4l-gta4lwifi-roms)
 
 ---
 
 ## Русский
 
-Готовое дерево для сборки LineageOS 18.1 на Galaxy Tab A7 LTE. Все правки уже в репозиториях — пересборка не требует ручных фиксов.
+Всё для сборки LineageOS 18.1 (Android 11) для Galaxy Tab A7 10.4: **SM-T505** (LTE, gta4l) и **SM-T500** (Wi-Fi, gta4lwifi). Манифест репозиториев устройства, патчи платформы и инструкция.
 
 ### Сборка
 ```bash
+git clone https://github.com/dolbaras/gta4l-los18.1
+mkdir los18 && cd los18
 repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --git-lfs
-mkdir -p .repo/local_manifests
-cp snippets/gta4l.xml .repo/local_manifests/    # замени YOURUSER на свой логин
+mkdir -p .repo/local_manifests && cp ../gta4l-los18.1/snippets/gta4l.xml .repo/local_manifests/
 repo sync -c -j$(nproc)
-for f in patches/*.patch; do d=$(basename $f .patch | tr _ /); git -C $d apply "$PWD/$f"; done   # платформенные правки / platform patches
-source build/envsetup.sh && lunch lineage_gta4l-userdebug && mka bacon
+../gta4l-los18.1/apply-patches.sh .
+source build/envsetup.sh
+lunch lineage_gta4l-user                 # SM-T500: lineage_gta4lwifi-user
+mka bacon
 ```
-Готовый zip — в `out/target/product/gta4l/`.
+Готовый zip — в `out/target/product/<устройство>/`.
 
 ### Репозитории (ветка `lineage-18.1`)
-- `android_device_samsung_gta4l`, `..._gta4l-common` — конфиг устройства
-- `android_vendor_samsung_gta4l`, `..._gta4l-common` — блобы (private)
-- `android_kernel_samsung_sm6115` — ядро
+| Репозиторий | Содержимое |
+|---|---|
+| [android_device_samsung_gta4l](https://github.com/dolbaras/android_device_samsung_gta4l) | дерево SM-T505 |
+| [android_device_samsung_gta4lwifi](https://github.com/dolbaras/android_device_samsung_gta4lwifi) | дерево SM-T500 |
+| [android_device_samsung_gta4l-common](https://github.com/dolbaras/android_device_samsung_gta4l-common) | общее дерево, Dolby Atmos |
+| [android_vendor_samsung_gta4l](https://github.com/dolbaras/android_vendor_samsung_gta4l), [-common](https://github.com/dolbaras/android_vendor_samsung_gta4l-common), [gta4lwifi](https://github.com/dolbaras/android_vendor_samsung_gta4lwifi) | проприетарные файлы |
+| [android_kernel_samsung_sm6115](https://github.com/dolbaras/android_kernel_samsung_sm6115) | ядро |
 
-### Что адаптировано под A11 (кратко)
-display-HAL и RIL/BT/камера-блобы из стока A11; ядро на clang + dtc (DTC_EXT, dtbo `-@`); sepolicy без A12+ типов; audio через стоковый `@6.0-impl`. Рассчитано на устройство с последней официальной прошивкой.
+### Патчи платформы (`patches/`)
+| Патч | Что исправляет |
+|---|---|
+| `system_vold` | после захода в рекавери Android 12 восстанавливает метки каталогов пользователя (Bluetooth, профили ART) |
+| `hardware_qcom-caf_sm8250_media` | кодек записи экрана получает некэшируемые буферы: вдвое меньше нагрузка на процессор |
+| `frameworks_base` | запись экрана в разрешении, которое поддерживает кодек |
+| `external_perfetto` | трассировка не падает на событии f2fs с полем-массивом |
 
-### Готовые сборки
-[github.com/dolbaras/gta4l-roms](https://github.com/dolbaras/gta4l-roms)
+### Что адаптировано под Android 11
+Дисплей, модем, Bluetooth и камера — модули стоковой прошивки Android 11; ядро собирается clang и dtc; политика SELinux без типов Android 12; звук через стоковый HAL `@6.0`. Рассчитано на устройство с последней официальной прошивкой Android 12.
 
 ---
 
 ## English
 
-Ready-to-build tree for LineageOS 18.1 on the Galaxy Tab A7 LTE. All fixes are already in the repos — rebuilding needs no manual patching.
+Everything to build LineageOS 18.1 (Android 11) for the Galaxy Tab A7 10.4: **SM-T505** (LTE, gta4l) and **SM-T500** (Wi-Fi, gta4lwifi). The device repository manifest, platform patches and instructions.
 
 ### Build
 ```bash
+git clone https://github.com/dolbaras/gta4l-los18.1
+mkdir los18 && cd los18
 repo init -u https://github.com/LineageOS/android.git -b lineage-18.1 --git-lfs
-mkdir -p .repo/local_manifests
-cp snippets/gta4l.xml .repo/local_manifests/    # set your GitHub user instead of YOURUSER
+mkdir -p .repo/local_manifests && cp ../gta4l-los18.1/snippets/gta4l.xml .repo/local_manifests/
 repo sync -c -j$(nproc)
-for f in patches/*.patch; do d=$(basename $f .patch | tr _ /); git -C $d apply "$PWD/$f"; done   # платформенные правки / platform patches
-source build/envsetup.sh && lunch lineage_gta4l-userdebug && mka bacon
+../gta4l-los18.1/apply-patches.sh .
+source build/envsetup.sh
+lunch lineage_gta4l-user                 # SM-T500: lineage_gta4lwifi-user
+mka bacon
 ```
-Output zip in `out/target/product/gta4l/`.
+The zip is in `out/target/product/<device>/`.
 
-### Repos (branch `lineage-18.1`)
-- `android_device_samsung_gta4l`, `..._gta4l-common` — device config
-- `android_vendor_samsung_gta4l`, `..._gta4l-common` — blobs (private)
-- `android_kernel_samsung_sm6115` — kernel
+### Repositories (branch `lineage-18.1`)
+| Repository | Contents |
+|---|---|
+| [android_device_samsung_gta4l](https://github.com/dolbaras/android_device_samsung_gta4l) | SM-T505 device tree |
+| [android_device_samsung_gta4lwifi](https://github.com/dolbaras/android_device_samsung_gta4lwifi) | SM-T500 device tree |
+| [android_device_samsung_gta4l-common](https://github.com/dolbaras/android_device_samsung_gta4l-common) | common tree, Dolby Atmos |
+| [android_vendor_samsung_gta4l](https://github.com/dolbaras/android_vendor_samsung_gta4l), [-common](https://github.com/dolbaras/android_vendor_samsung_gta4l-common), [gta4lwifi](https://github.com/dolbaras/android_vendor_samsung_gta4lwifi) | proprietary files |
+| [android_kernel_samsung_sm6115](https://github.com/dolbaras/android_kernel_samsung_sm6115) | kernel |
 
-### A11 adaptation (short)
-A11 stock display-HAL and RIL/BT/camera blobs; kernel built with clang + dtc (DTC_EXT, dtbo `-@`); sepolicy cleaned of A12+ types; audio via stock `@6.0-impl`. Meant for a device on the latest official firmware.
+### Platform patches (`patches/`)
+| Patch | Fixes |
+|---|---|
+| `system_vold` | after a recovery visit, restores the user directory labels Android 12 changed (Bluetooth, ART profiles) |
+| `hardware_qcom-caf_sm8250_media` | the screen recording encoder gets uncached buffers: half the CPU load |
+| `frameworks_base` | screen recording at a resolution the encoder supports |
+| `external_perfetto` | tracing no longer aborts on an f2fs event with an array field |
 
-### Prebuilt ROMs
-[github.com/dolbaras/gta4l-roms](https://github.com/dolbaras/gta4l-roms)
+### Android 11 adaptation
+Display, modem, Bluetooth and camera use the stock Android 11 modules; the kernel is built with clang and dtc; the SELinux policy has no Android 12 types; audio goes through the stock `@6.0` HAL. Meant for a device on the latest official Android 12 firmware.

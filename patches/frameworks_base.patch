@@ -1,3 +1,16 @@
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index eb64db74..7b7c2dbb 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -316,6 +316,8 @@
+     <protected-broadcast android:name="android.net.nsd.STATE_CHANGED" />
+ 
+     <protected-broadcast android:name="android.nfc.action.ADAPTER_STATE_CHANGED" />
++    <!-- Dolby daxservice (persistent) sends it; unprotected it logs a WTF in system_server. -->
++    <protected-broadcast android:name="com.dolby.intent.action.DAP_PARAMS_UPDATE" />
+     <protected-broadcast android:name="android.nfc.action.PREFERRED_PAYMENT_CHANGED" />
+     <protected-broadcast android:name="android.nfc.action.TRANSACTION_DETECTED" />
+     <protected-broadcast android:name="com.android.nfc.action.LLCP_UP" />
 diff --git a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java b/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java
 index 330475a4..c09625fd 100644
 --- a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java

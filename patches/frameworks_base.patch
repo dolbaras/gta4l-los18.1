@@ -100,3 +100,75 @@ index 330475a4..c09625fd 100644
      /**
      * Start screen recording
      */
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
+index b6a284c5..76b93f69 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/KeyguardBouncer.java
+@@ -199,7 +199,9 @@ public class KeyguardBouncer {
+     private void onFullyShown() {
+         mFalsingManager.onBouncerShown();
+         if (mKeyguardView == null) {
+-            Log.wtf(TAG, "onFullyShown when view was null");
++            // Happens at boot on a swipe-only keyguard: the panel expands before the
++            // bouncer view is inflated. Nothing to resume then.
++            Log.w(TAG, "onFullyShown when view was null");
+         } else {
+             mKeyguardView.onResume();
+             if (mRoot != null) {
+diff --git a/services/core/java/com/android/server/trust/TrustManagerService.java b/services/core/java/com/android/server/trust/TrustManagerService.java
+index 26103d5d..783ad47a 100644
+--- a/services/core/java/com/android/server/trust/TrustManagerService.java
++++ b/services/core/java/com/android/server/trust/TrustManagerService.java
+@@ -1468,7 +1468,9 @@ public class TrustManagerService extends SystemService {
+ 
+         private int getUserId(Intent intent) {
+             int userId = intent.getIntExtra(Intent.EXTRA_USER_HANDLE, -100);
+-            if (userId > 0) {
++            // User 0 is a valid id (the callers skip it on purpose); only a missing
++            // extra is an error. "> 0" logged a WTF for the system user on every boot.
++            if (userId >= 0) {
+                 return userId;
+             } else {
+                 Slog.wtf(TAG, "EXTRA_USER_HANDLE missing or invalid, value=" + userId);
+diff --git a/services/core/java/com/android/server/wm/Session.java b/services/core/java/com/android/server/wm/Session.java
+index 0e0ae1f5..34e1a05d 100644
+--- a/services/core/java/com/android/server/wm/Session.java
++++ b/services/core/java/com/android/server/wm/Session.java
+@@ -360,7 +360,12 @@ class Session extends IWindowSession.Stub implements IBinder.DeathRecipient {
+ 
+     private void actionOnWallpaper(IBinder window,
+             BiConsumer<WallpaperController, WindowState> action) {
+-        final WindowState windowState = mService.windowForClientLocked(this, window, true);
++        // The window can be gone already (e.g. a wallpaper zoom update racing with the
++        // window removal at boot); ignore it instead of throwing back into the caller.
++        final WindowState windowState = mService.windowForClientLocked(this, window, false);
++        if (windowState == null) {
++            return;
++        }
+         action.accept(windowState.getDisplayContent().mWallpaperController, windowState);
+     }
+ 
+diff --git a/startop/iorap/src/com/google/android/startop/iorap/IorapForwardingService.java b/startop/iorap/src/com/google/android/startop/iorap/IorapForwardingService.java
+index 8f1d0add..ef71ed03 100644
+--- a/startop/iorap/src/com/google/android/startop/iorap/IorapForwardingService.java
++++ b/startop/iorap/src/com/google/android/startop/iorap/IorapForwardingService.java
+@@ -123,7 +123,9 @@ public class IorapForwardingService extends SystemService {
+         try {
+             iorap = IIorap.Stub.asInterface(ServiceManager.getServiceOrThrow("iorapd"));
+         } catch (ServiceManager.ServiceNotFoundException e) {
+-            handleRemoteError(e);
++            // iorapd and system_server start together; until iorapd publishes its
++            // binder this is expected and the caller retries every second.
++            Log.w(TAG, "iorapd is not published yet, will retry");
+             return null;
+         }
+ 
+@@ -275,7 +277,7 @@ public class IorapForwardingService extends SystemService {
+         // Connect to the native binder service.
+         mIorapRemote = provideIorapRemote();
+         if (mIorapRemote == null) {
+-            Log.e(TAG, "connectToRemoteAndConfigure - null iorap remote. check for Log.wtf?");
++            // provideIorapRemote() has logged the reason.
+             return false;
+         }
+         invokeRemote(mIorapRemote,

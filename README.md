@@ -8,6 +8,8 @@
 
 Всё для сборки LineageOS 18.1 (Android 11) для Galaxy Tab A7 10.4: **SM-T505** (LTE, gta4l) и **SM-T500** (Wi-Fi, gta4lwifi). Манифест репозиториев устройства, патчи платформы и инструкция.
 
+**Статус:** проект завершён, выпуск 2026-12-18 — финальный. Исходники и инструкции остаются открытыми.
+
 ### Сборка
 ```bash
 git clone https://github.com/dolbaras/gta4l-los18.1
@@ -47,6 +49,8 @@ mka bacon
 ## English
 
 Everything to build LineageOS 18.1 (Android 11) for the Galaxy Tab A7 10.4: **SM-T505** (LTE, gta4l) and **SM-T500** (Wi-Fi, gta4lwifi). The device repository manifest, platform patches and instructions.
+
+**Status:** the project is finished; the 2026-12-18 release is the final one. Sources and instructions stay available.
 
 ### Build
 ```bash
